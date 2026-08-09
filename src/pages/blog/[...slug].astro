@@ -1,10 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { Undo2 } from '@lucide/astro';
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { Undo2 } from "@lucide/astro";
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
@@ -15,10 +15,10 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 
 const formatDate = (date: Date) =>
-  date.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
+  date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
   });
 ---
 
@@ -26,12 +26,20 @@ const formatDate = (date: Date) =>
   <article>
     <header class="mb-8">
       <div class="flex items-baseline justify-between mb-4">
-        <a href="/" aria-label="Back to home" class="text-fg-muted flex items-center gap-1 hover:text-fg-emphasis transition-colors">
+        <a
+          href="/"
+          aria-label="Back to home"
+          class="text-fg-muted flex items-center gap-1 hover:text-fg-emphasis transition-colors"
+        >
           <Undo2 class="h-4" aria-hidden="true" />back
         </a>
         <p class="mt-2 font-mono text-sm text-fg-muted">
           {formatDate(post.data.pubDate)}
-          {post.data.updatedDate && <span> · updated {formatDate(post.data.updatedDate)}</span>}
+          {
+            post.data.updatedDate && (
+              <span> · updated {formatDate(post.data.updatedDate)}</span>
+            )
+          }
         </p>
       </div>
       <h1 class="font-serif text-5xl text-fg-strong">{post.data.title}</h1>
