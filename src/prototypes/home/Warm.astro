@@ -1,0 +1,110 @@
+---
+// Direction: Amie-style surfaces — warm canvas, soft white cards, pastel tiles you can press.
+import type { Home } from "./data";
+interface Props { data: Home }
+const { posts, lab, interests } = Astro.props.data;
+---
+
+<div class="warm">
+  <div class="inner">
+    <header>
+      <img src="/dithering-profile.png" alt="" class="avatar" />
+      <div>
+        <h1>Jordi Capellades</h1>
+        <p class="muted">Software engineer in Barcelona · building web apps & tiny UI experiments</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Writing</h2>
+      <ul>
+        {posts.map((p) => (
+          <li><a href={p.href}><span class="label">{p.title}</span><span class="muted date">{p.date.toLocaleDateString("en", { month: "short", year: "numeric" })}</span></a></li>
+        ))}
+      </ul>
+      <h2 class="spaced">Lab</h2>
+      <ul>
+        {lab.map((e) => (
+          <li><a href={e.href}><span class="label">{e.title}</span><span class="muted note">{e.note}</span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="outside">Outside work</h2>
+      <ul class="tiles">
+        {interests.map((i) => (
+          <li>
+            <a href={i.href} class="tile" style={`--tint: ${i.dot}`}>
+              <span class="emoji" aria-hidden="true">{i.emoji}</span>
+              <span class="label">{i.label}</span>
+              <span class="tile-note">{i.note}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<style>
+  .warm {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    min-height: 100vh;
+    background: #f7f4ef;
+    color: #1c1917;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .inner { max-width: 600px; margin: 0 auto; padding: 5rem 1rem 8rem; }
+  .inner > * { animation: enter 450ms var(--ease-out) both; }
+  .inner > :nth-child(2) { animation-delay: 70ms; }
+  .inner > :nth-child(3) { animation-delay: 140ms; }
+  @keyframes enter { from { opacity: 0; transform: translateY(8px) scale(0.99); } }
+  @media (prefers-reduced-motion: reduce) {
+    .inner > * { animation-name: fade; }
+    @keyframes fade { from { opacity: 0; } }
+  }
+
+  header { display: flex; align-items: center; gap: 1rem; padding: 0 0.75rem; margin-bottom: 2rem; }
+  .avatar { width: 52px; height: 52px; border-radius: 999px; object-fit: cover; box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgb(0 0 0 / 0.06); }
+  h1 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
+  h2 { font-size: 0.8rem; font-weight: 500; color: #a8a29e; margin-bottom: 0.25rem; padding-inline: 0.75rem; }
+  h2.spaced { margin-top: 1.25rem; }
+  .muted { color: #78716c; }
+
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 1rem 0.5rem;
+    box-shadow: 0 0 0 1px rgb(28 25 23 / 0.04), 0 1px 2px rgb(28 25 23 / 0.04), 0 8px 24px -8px rgb(28 25 23 / 0.08);
+  }
+  .card ul { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .card li a {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.5rem 0.75rem; border-radius: 12px;
+    transition: background-color 150ms ease;
+  }
+  .label { font-weight: 500; flex-shrink: 0; }
+  .note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .date { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+
+  .outside { margin-top: 2rem; margin-bottom: 0.5rem; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  @media (max-width: 480px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tile {
+    display: flex; flex-direction: column; gap: 0.125rem;
+    padding: 0.875rem; border-radius: 16px;
+    background: color-mix(in oklab, var(--tint) 35%, white);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 60%, white);
+    transition: transform 160ms var(--ease-out), background-color 150ms ease;
+  }
+  .tile:active { transform: scale(0.97); }
+  .emoji { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .tile-note { font-size: 0.8rem; color: color-mix(in oklab, var(--tint) 30%, #57534e); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card li a:hover { background: #f7f4ef; }
+    .tile:hover { background: color-mix(in oklab, var(--tint) 50%, white); }
+  }
+</style>

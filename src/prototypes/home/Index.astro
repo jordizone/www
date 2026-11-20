@@ -1,0 +1,83 @@
+---
+// Direction: editorial index — label column on the left, hairline rows, serif name, dates as data.
+import type { Home } from "./data";
+interface Props { data: Home }
+const { posts, lab, interests } = Astro.props.data;
+const fmt = (d: Date) => d.toISOString().slice(0, 7).replace("-", ".");
+---
+
+<div class="index">
+  <header>
+    <h1>Jordi Capellades</h1>
+    <p class="muted">
+      Software engineer in Barcelona. I design and build web apps — and, when
+      I'm not at a keyboard, I'm usually in the mountains, on a run, or on the mats.
+    </p>
+  </header>
+
+  <section>
+    <h2>Writing</h2>
+    <ul>
+      {posts.map((p) => (
+        <li><a href={p.href}><span class="label">{p.title}</span><span class="date">{fmt(p.date)}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Lab</h2>
+    <ul>
+      {lab.map((e) => (
+        <li><a href={e.href}><span class="label">{e.title}</span><span class="date">{fmt(e.date)}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Elsewhere</h2>
+    <ul>
+      {interests.map((i) => (
+        <li><a href={i.href}><span class="label"><span class="dot" style={`--dot: ${i.dot}`} />{i.label}</span><span class="muted note">{i.note}</span></a></li>
+      ))}
+    </ul>
+  </section>
+</div>
+
+<style>
+  .index {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 6rem 1.5rem 8rem;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #111;
+  }
+  .index > * { animation: enter 400ms var(--ease-out) both; }
+  .index > :nth-child(2) { animation-delay: 50ms; }
+  .index > :nth-child(3) { animation-delay: 100ms; }
+  .index > :nth-child(4) { animation-delay: 150ms; }
+  @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .index > * { animation-name: fade; }
+    @keyframes fade { from { opacity: 0; } }
+  }
+
+  header { margin-bottom: 4rem; }
+  h1 { font-family: var(--font-serif); font-size: 2.5rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 1rem; }
+  header p { max-width: 46ch; text-wrap: pretty; }
+  .muted { color: #6b6b6b; }
+
+  section { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1rem; padding-block: 1.25rem; border-top: 1px solid #ececec; }
+  @media (max-width: 560px) { section { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; } }
+  h2 { font-size: 0.85rem; color: #9a9a9a; padding-top: 0.25rem; }
+  ul { display: grid; }
+  li a { display: flex; align-items: baseline; gap: 1rem; padding-block: 0.25rem; }
+  .label { font-weight: 500; display: inline-flex; align-items: center; gap: 0.5rem; flex-shrink: 0; transition: color 150ms ease; }
+  .note { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .date { margin-left: auto; font-family: var(--font-mono); font-size: 0.8rem; color: #9a9a9a; font-variant-numeric: tabular-nums; }
+  .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--dot); }
+  @media (hover: hover) and (pointer: fine) {
+    li a:hover .label { color: #6b6b6b; }
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+title: Clean Button
+description: The three-layer shadow recipe for insanely clean buttons, from Marcel Kargul.
+date: 2026-08-27
+preview: CleanButton.astro
+draft: false
+---
+
+import { Code } from 'astro:components';
+import source from '../../components/lab/CleanButton.astro?raw';
+
+Three layers on top of the fill, from [this tweet](https://x.com/marcelkargul/status/2077450810787557590):
+
+1. **Soft outer shadow** — `0 1px 2px` at 24% black, seats the button on the page.
+2. **Ring in the fill color** — a 1px spread with no blur, gives the edge definition.
+3. **Top highlight** — 1px inset white at 12%, fakes light hitting the top edge. (The original uses a gradient stroke fading to 0%; the inset gets you 95% of it without a pseudo-element and `mask`.)
+
+<Code code={source} lang="astro" />
