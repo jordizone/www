@@ -9,8 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "fetch:vinyl": "node scripts/fetch-vinyl.mjs"
+    "astro": "astro"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
