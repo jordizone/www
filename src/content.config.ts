@@ -34,4 +34,26 @@ const travels = defineCollection({
   }),
 });
 
-export const collections = { blog, feed, travels };
+const books = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/books' }),
+  schema: z.object({
+    title: z.string(),
+    author: z.string(),
+    status: z.enum(['reading', 'read', 'want']).default('want'),
+    draft: z.boolean().default(false),
+  }),
+});
+
+const lab = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/lab' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    // filename in src/components/lab/ rendered live in the /lab index card
+    preview: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { blog, feed, travels, books, lab };

@@ -38,6 +38,46 @@ export default config({
         draft: fields.checkbox({ label: 'Draft', defaultValue: false }),
       },
     }),
+    books: collection({
+      label: 'Books',
+      slugField: 'title',
+      path: 'src/content/books/*',
+      format: { contentField: 'content' },
+      schema: {
+        // ponytail: body is unused by the site; exists only so Keystatic writes .md
+        content: fields.markdoc({ label: 'Notes', extension: 'md' }),
+        title: fields.slug({ name: { label: 'Title' } }),
+        author: fields.text({ label: 'Author', validation: { isRequired: true } }),
+        status: fields.select({
+          label: 'Status',
+          options: [
+            { label: 'Reading', value: 'reading' },
+            { label: 'Read', value: 'read' },
+            { label: 'Want to read', value: 'want' },
+          ],
+          defaultValue: 'want',
+        }),
+        draft: fields.checkbox({ label: 'Draft', defaultValue: false }),
+      },
+    }),
+    lab: collection({
+      label: 'Lab',
+      slugField: 'title',
+      path: 'src/content/lab/*',
+      entryLayout: 'content',
+      format: { contentField: 'content' },
+      schema: {
+        title: fields.slug({ name: { label: 'Title' } }),
+        description: fields.text({ label: 'Description', multiline: true }),
+        date: fields.date({ label: 'Date', validation: { isRequired: true } }),
+        preview: fields.text({
+          label: 'Preview component',
+          description: 'Filename in src/components/lab/, e.g. CleanButton.astro',
+        }),
+        draft: fields.checkbox({ label: 'Draft', defaultValue: false }),
+        content: fields.mdx({ label: 'Content' }),
+      },
+    }),
     travels: collection({
       label: 'Travels',
       slugField: 'title',
