@@ -1,1 +1,58 @@
 @import "tailwindcss";
+
+/* Allo by Josh Puckett (OFL), same "Friendly" cut as ben.page — https://allo.joshpuckett.me */
+@font-face {
+  font-family: Allo;
+  src: url(/fonts/AlloVariableFriendly.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Allo", system-ui, sans-serif;
+  --color-brand-blue: #0569c7;
+  --color-brand-red: #e40d01;
+  --color-brand-yellow: #ffbf00;
+  --color-brand-yellow-light: #fff2cc;
+}
+
+:root { font-size-adjust: 0.542; }
+
+/* 16px gutters; on narrow screens the left one grows to 40px so the shapes stay on screen */
+.page-gutter {
+  padding-left: calc(16px + clamp(0px, (480px + 80px - 100vw) * 1000, 24px));
+  padding-right: 16px;
+}
+
+/* shapes hang in the left gutter, 24px out from the column */
+.shape {
+  position: absolute;
+  left: -24px;
+  top: calc(0.5lh - 6px);
+  width: 12px;
+  height: 12px;
+}
+.shape-triangle { background: var(--color-brand-red); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.shape-circle { background: var(--color-brand-blue); border-radius: 50%; }
+.shape-square { background: var(--color-brand-yellow); }
+
+nav a {
+  text-underline-offset: 2px;
+  text-decoration: underline 1px transparent;
+  transition: text-decoration-color 60ms ease-out;
+}
+nav a:hover { text-decoration-color: var(--color-brand-yellow); }
+
+.prose { color: var(--color-stone-600); line-height: 1.65; font-weight: 420; }
+.prose strong { color: var(--color-stone-800); font-weight: 620; }
+.prose p { margin-block: 1.25rem; }
+.prose > :first-child { margin-top: 0; }
+.prose h2 { margin: 3rem 0 1rem; color: var(--color-stone-950); font-weight: 600; line-height: 1.2; }
+.prose ul { list-style: disc; padding-left: 24px; }
+.prose li { margin-block: 0.5rem; padding-left: 6px; }
+.prose li::marker { color: var(--color-brand-blue); }
+.prose a {
+  color: var(--color-brand-blue);
+  text-decoration: underline 1px;
+  text-underline-offset: 2px;
+}
