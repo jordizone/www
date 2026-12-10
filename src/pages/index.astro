@@ -6,9 +6,33 @@ import '../styles/global.css';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Jordi</title>
+    <title>Jordi Capellades</title>
+    <meta name="description" content="Software engineer in Barcelona." />
   </head>
-  <body>
-    <img src="/dithering-profile.png" alt="" width="64" height="64" />
+  <body class="bg-white text-pretty antialiased selection:bg-brand-yellow-light">
+    <div class="page-gutter">
+    <div class="mx-auto max-w-[480px]">
+      <nav class="pt-8 pb-3 font-medium text-stone-950">
+        <div class="relative">
+          <span class="shape shape-triangle" aria-hidden="true"></span>
+          <a href="/">Jordi Capellades</a>
+        </div>
+        <div class="relative mt-1 flex justify-between gap-3">
+          <span class="shape shape-circle" aria-hidden="true"></span>
+          <!-- ponytail: no section pages yet, add Blog/Now/Photos links when they exist -->
+          <span></span>
+          <a href="https://github.com/jordizone" class="text-stone-400">GitHub</a>
+        </div>
+      </nav>
+
+      <main class="prose pt-16 pb-48">
+        <p class="relative">
+          <span class="shape shape-square" aria-hidden="true"></span>
+          Hi! I’m Jordi, a software engineer in Barcelona. I design and build web apps,
+          and craft small UI experiments on the side.
+        </p>
+      </main>
+    </div>
+    </div>
   </body>
 </html>
