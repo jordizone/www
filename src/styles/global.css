@@ -18,32 +18,21 @@
 
 :root { font-size-adjust: 0.542; }
 
-/* 16px gutters; on narrow screens the left one grows to 40px so the shapes stay on screen */
-.page-gutter {
-  padding-left: calc(16px + clamp(0px, (480px + 80px - 100vw) * 1000, 24px));
-  padding-right: 16px;
+/* one 52×12 sprite like ben.page: triangle with rounded joins, circle, square with 1.25px corners */
+:root {
+  --shapes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 12'%3E%3Cpath d='M0.75 10.5 6.5 1.25 12.25 10.5Z' fill='%23e40d01' stroke='%23e40d01' stroke-width='1.5' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='6' r='6' fill='%230569c7'/%3E%3Crect x='39' y='0.25' width='11.5' height='11.5' rx='1.25' fill='%23ffbf00'/%3E%3C/svg%3E");
 }
+.shape-triangle, .shape-circle, .shape-square { background: var(--shapes) 0 0 / 52px 12px no-repeat; }
+/* the triangle is 13px wide; -1px keeps the spacing to the next shape even */
+.shape-triangle.shape-triangle { width: 13px; margin-right: -1px; }
+.shape-circle { background-position: -20px 0; }
+.shape-square { background-position: -39px 0; }
 
-/* shapes hang in the left gutter, 24px out from the column */
-.shape {
-  position: absolute;
-  left: -24px;
-  top: calc(0.5lh - 6px);
-  width: 12px;
-  height: 12px;
-}
-.shape-triangle { background: var(--color-brand-red); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.shape-circle { background: var(--color-brand-blue); border-radius: 50%; }
-.shape-square { background: var(--color-brand-yellow); }
+/* nav: plain underline in the link's own shape colour, on hover and on the current page */
+nav a:hover,
+nav a[aria-current="page"] { text-decoration: underline var(--accent, currentColor); }
 
-nav a {
-  text-underline-offset: 2px;
-  text-decoration: underline 1px transparent;
-  transition: text-decoration-color 60ms ease-out;
-}
-nav a:hover { text-decoration-color: var(--color-brand-yellow); }
-
-.prose { color: var(--color-stone-600); line-height: 1.65; font-weight: 420; }
+.prose { line-height: 1.65; }
 .prose strong { color: var(--color-stone-800); font-weight: 620; }
 .prose p { margin-block: 1.25rem; }
 .prose > :first-child { margin-top: 0; }
@@ -55,4 +44,35 @@ nav a:hover { text-decoration-color: var(--color-brand-yellow); }
   color: var(--color-brand-blue);
   text-decoration: underline 1px;
   text-underline-offset: 2px;
+}
+
+/* inline shape, for use inside text instead of hanging in the gutter */
+.glyph { display: inline-block; flex: none; width: 12px; height: 12px; vertical-align: 0.05em; }
+
+/* page entrance: each .enter rises out of a blur; --i staggers it 60ms after the previous */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+.enter {
+  animation: enter 700ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+}
+/* shapes pop instead of rise */
+.enter-pop {
+  animation: pop 500ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.6) rotate(-20deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter, .enter-pop { animation-name: fade; }
+  @keyframes fade { from { opacity: 0; } }
+}
+
+/* photo hover lift, pointer devices only */
+.lift { transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { transform: translateY(-2px); }
 }

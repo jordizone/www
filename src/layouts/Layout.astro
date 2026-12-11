@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** long-form text styles for the page body; the homepage styles itself */
+  prose?: boolean;
+}
+
+const { title, description = 'Software engineer at Ticketdoor, in Barcelona.', prose = true } = Astro.props;
+
+const path = Astro.url.pathname;
+// the header plays its entrance once, on the homepage; inner pages only fade their content in
+const isHome = path === '/';
+const stagger = (i: number) => (isHome ? `--i: ${i}` : undefined);
+const links = [
+  { href: '/blog', label: 'Blog', accent: 'var(--color-brand-red)' },
+  { href: '/now', label: 'Now', accent: 'var(--color-brand-blue)' },
+  { href: '/photos', label: 'Photos', accent: 'var(--color-brand-yellow)' },
+];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · Jordi Capellades` : 'Jordi Capellades'}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="bg-white text-pretty text-stone-600 antialiased selection:bg-brand-yellow-light" style="font-weight: 420">
+    <div class="mx-auto max-w-[520px] px-4 pt-16 pb-48">
+      <header class="flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-3 font-medium text-stone-950">
+          <span class="flex gap-1" aria-hidden="true">
+            <span class:list={['glyph shape-triangle', isHome && 'enter-pop']} style={stagger(0)}></span>
+            <span class:list={['glyph shape-circle', isHome && 'enter-pop']} style={stagger(1)}></span>
+            <span class:list={['glyph shape-square', isHome && 'enter-pop']} style={stagger(2)}></span>
+          </span>
+          <span class:list={[isHome && 'enter']} style={stagger(3)}>Jordi Capellades</span>
+        </a>
+        <nav class:list={['flex gap-3 font-medium text-stone-950', isHome && 'enter']} style={stagger(4)}>
+          {links.map((l) => (
+            <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined} style={`--accent: ${l.accent}`}>{l.label}</a>
+          ))}
+        </nav>
+      </header>
+
+      <main class:list={['mt-20', prose && 'prose', !isHome && 'enter']}>
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>
