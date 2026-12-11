@@ -1,0 +1,15 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+
+// ponytail: drop images into src/assets/photos; shown in filename order
+const photos = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,JPG,png}', { eager: true }),
+).map((m) => m.default);
+---
+
+<Layout title="Photos">
+  <div class="grid gap-4">
+    {photos.map((src) => <Image src={src} alt="" widths={[480, 960]} sizes="(max-width: 512px) 100vw, 480px" loading="lazy" />)}
+  </div>
+</Layout>

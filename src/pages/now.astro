@@ -1,0 +1,10 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const { Content } = await render((await getEntry('pages', 'now'))!);
+---
+
+<Layout title="Now">
+  <Content />
+</Layout>

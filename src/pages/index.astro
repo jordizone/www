@@ -1,38 +1,42 @@
 ---
-import '../styles/global.css';
+import { Image } from 'astro:assets';
+import { getCollection, getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const photos = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,JPG,png}', { eager: true }),
+)
+  .map((m) => m.default)
+  .slice(0, 3);
+const { Content } = await render((await getEntry('pages', 'index'))!);
+// loose prints: each photo sits at its own slight angle
+const tilts = ['-2deg', '1.5deg', '-1deg'];
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Jordi Capellades</title>
-    <meta name="description" content="Software engineer in Barcelona." />
-  </head>
-  <body class="bg-white text-pretty antialiased selection:bg-brand-yellow-light">
-    <div class="page-gutter">
-    <div class="mx-auto max-w-[480px]">
-      <nav class="pt-8 pb-3 font-medium text-stone-950">
-        <div class="relative">
-          <span class="shape shape-triangle" aria-hidden="true"></span>
-          <a href="/">Jordi Capellades</a>
-        </div>
-        <div class="relative mt-1 flex justify-between gap-3">
-          <span class="shape shape-circle" aria-hidden="true"></span>
-          <!-- ponytail: no section pages yet, add Blog/Now/Photos links when they exist -->
-          <span></span>
-          <a href="https://github.com/jordizone" class="text-stone-400">GitHub</a>
-        </div>
-      </nav>
+<Layout prose={false}>
+  <div class="enter prose" style="--i: 5">
+    <Content />
+  </div>
 
-      <main class="prose pt-16 pb-48">
-        <p class="relative">
-          <span class="shape shape-square" aria-hidden="true"></span>
-          Hi! I’m Jordi, a software engineer in Barcelona. I design and build web apps,
-          and craft small UI experiments on the side.
-        </p>
-      </main>
-    </div>
-    </div>
-  </body>
-</html>
+  <h2 class="enter mt-16 mb-4 font-semibold text-stone-950" style="--i: 6">Writing</h2>
+  <ul>
+    {posts.map((p, i) => (
+      <li class="enter flex justify-between gap-4 py-1.5" style={`--i: ${7 + i}`}>
+        <a href={`/blog/${p.id}`} class="text-stone-950">{p.data.title}</a>
+        <span class="tabular-nums text-stone-400">{p.data.pubDate.getFullYear()}</span>
+      </li>
+    ))}
+  </ul>
+
+  <h2 class="enter mt-16 mb-6 font-semibold text-stone-950" style="--i: 8">Photos</h2>
+  <a href="/photos" class="grid grid-cols-3 gap-4">
+    {photos.map((src, i) => (
+      <div class="enter" style={`--i: ${9 + i}`}>
+        <Image src={src} alt="" width={240} class="lift aspect-[4/5] w-full rounded-sm object-cover shadow-md" style={`rotate: ${tilts[i]}`} />
+      </div>
+    ))}
+  </a>
+</Layout>
