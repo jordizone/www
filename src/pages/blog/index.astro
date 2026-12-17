@@ -2,20 +2,35 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+// group by month like ben.page/blog; posts are sorted, so a Map keeps month order
+const months = new Map<string, typeof posts>();
+for (const post of posts) {
+  const month = post.data.pubDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  months.set(month, [...(months.get(month) ?? []), post]);
+}
 ---
 
-<Layout title="Blog">
-  <ul>
-    {
-      posts.map((post) => (
-        <li>
-          <a href={`/blog/${post.id}`}>{post.data.title}</a>{' '}
-          <span class="text-stone-400">({post.data.pubDate.getFullYear()})</span>
-        </li>
-      ))
-    }
-  </ul>
+<Layout title="Blog" prose={false}>
+  {
+    [...months].map(([month, list]) => (
+      <section class="mt-6 first:mt-0">
+        <h2 class="text-stone-400" style="font-weight: 520">{month}</h2>
+        <ul class="mt-2">
+          {list.map((post) => (
+            <li class="mt-2 flex gap-3 leading-[1.4]">
+              <span aria-hidden="true" class="glyph shape-circle mt-[calc(0.5lh-6px)]"></span>
+              <a href={`/blog/${post.id}`} class="text-stone-900 hover:underline">
+                {post.data.title}
+                {/* drafts only reach this list in dev */}
+                {post.data.draft && <span class="ml-2 inline-block rounded-full bg-stone-100 px-2 align-[0.1em] text-xs text-stone-500">Draft</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
 </Layout>

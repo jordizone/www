@@ -11,45 +11,59 @@ interface Props {
 const { title, description = 'Software engineer at Ticketdoor, in Barcelona.', prose = true } = Astro.props;
 
 const path = Astro.url.pathname;
-// the header plays its entrance once, on the homepage; inner pages only fade their content in
+// header is static; the homepage animates its own content, inner pages fade main in
 const isHome = path === '/';
-const stagger = (i: number) => (isHome ? `--i: ${i}` : undefined);
 const links = [
-  { href: '/blog', label: 'Blog', accent: 'var(--color-brand-red)' },
-  { href: '/now', label: 'Now', accent: 'var(--color-brand-blue)' },
-  { href: '/photos', label: 'Photos', accent: 'var(--color-brand-yellow)' },
+  // icon: Heroicons outline 24px path data (pencil-square, clock, camera), MIT
+  { href: '/blog', label: 'Blog', accent: 'var(--color-brand-red)', icon: ['m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10'] },
+  { href: '/now', label: 'Now', accent: 'var(--color-brand-blue)', icon: ['M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'] },
+  // ponytail: Photos hidden from the nav until it's ready; /photos still builds, uncomment to bring the link back
+  // { href: '/photos', label: 'Photos', accent: 'var(--color-brand-yellow)', icon: ['M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z', 'M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z'] },
 ];
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title ? `${title} · Jordi Capellades` : 'Jordi Capellades'}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body class="bg-white text-pretty text-stone-600 antialiased selection:bg-brand-yellow-light" style="font-weight: 420">
-    <div class="mx-auto max-w-[520px] px-4 pt-16 pb-48">
-      <header class="flex items-center justify-between gap-4">
+  <body class="bg-white text-pretty text-stone-600 antialiased selection:bg-brand-blue-light" style="font-weight: 420">
+    <div class="mx-auto max-w-[512px] px-4 pt-12 pb-48">
+      <header class="text-gutter sticky top-0 z-10 flex items-center justify-between gap-4 bg-white py-4 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:from-white after:to-transparent">
         <a href="/" class="flex items-center gap-3 font-medium text-stone-950">
           <span class="flex gap-1" aria-hidden="true">
-            <span class:list={['glyph shape-triangle', isHome && 'enter-pop']} style={stagger(0)}></span>
-            <span class:list={['glyph shape-circle', isHome && 'enter-pop']} style={stagger(1)}></span>
-            <span class:list={['glyph shape-square', isHome && 'enter-pop']} style={stagger(2)}></span>
+            <span class="glyph shape-triangle"></span>
+            <span class="glyph shape-circle"></span>
+            <span class="glyph shape-square"></span>
           </span>
-          <span class:list={[isHome && 'enter']} style={stagger(3)}>Jordi Capellades</span>
+          <span>Jordi Capellades</span>
         </a>
-        <nav class:list={['flex gap-3 font-medium text-stone-950', isHome && 'enter']} style={stagger(4)}>
+        <nav class="hidden gap-3 font-medium text-stone-950 sm:flex">
           {links.map((l) => (
             <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined} style={`--accent: ${l.accent}`}>{l.label}</a>
           ))}
         </nav>
       </header>
 
-      <main class:list={['mt-20', prose && 'prose', !isHome && 'enter']}>
+      <main class:list={['text-gutter mt-16', prose && 'prose', !isHome && 'enter']}>
         <slot />
       </main>
     </div>
+    <!-- content fades out at the bottom edge of the viewport -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 bottom-0 h-16 bg-linear-to-t from-white to-transparent"></div>
+    <!-- mobile: the header links move to a floating icon toolbar within thumb reach -->
+    <nav class="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-2xl bg-stone-100/90 p-1 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.15)] ring-1 ring-black/5 backdrop-blur-md sm:hidden">
+      {links.map(({ href, label, icon }) => (
+        <a
+          href={href}
+          aria-label={label}
+          aria-current={path.startsWith(href) ? 'page' : undefined}
+          class="grid size-10 place-items-center rounded-xl text-stone-500 transition-transform duration-150 ease-out active:scale-[0.94] aria-[current=page]:bg-white aria-[current=page]:text-stone-900 aria-[current=page]:shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
+        ><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{icon.map((d) => <path d={d} />)}</svg></a>
+      ))}
+    </nav>
   </body>
 </html>

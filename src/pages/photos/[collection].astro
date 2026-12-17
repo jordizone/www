@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import { collections, type Collection } from '../../lib/photos';
+
+export function getStaticPaths() {
+  return collections.map((c) => ({ params: { collection: c.slug }, props: { c } }));
+}
+
+const { c } = Astro.props as { c: Collection };
+---
+
+<Layout title={c.title} prose={false}>
+  <a href="/photos" class="text-stone-400 hover:underline">Photos</a>
+  <h1 class="text-stone-950" style="font-weight: 620">{c.title}</h1>
+  <div class="mt-8 grid gap-4">
+    {c.photos.map((src) => <Image src={src} alt="" widths={[480, 960]} sizes="(max-width: 512px) 100vw, 480px" loading="lazy" />)}
+  </div>
+</Layout>
