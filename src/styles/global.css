@@ -8,13 +8,24 @@
   font-display: swap;
 }
 
+/* theme tokens: light-dark() picks a side from color-scheme, which follows the OS
+   unless the toggle pins html[data-theme]. All pairs pass WCAG AA on bg. */
 @theme {
   --font-sans: "Allo", system-ui, sans-serif;
-  --color-brand-blue: #0569c7;
-  --color-brand-red: #e40d01;
+  --color-bg: light-dark(#fff, oklch(14.7% 0.004 49.25));
+  --color-surface: light-dark(oklch(97% 0.001 106.424), oklch(21.6% 0.006 56.043));
+  --color-fg: light-dark(oklch(44.4% 0.011 73.639), oklch(70.9% 0.01 56.259));
+  --color-fg-muted: light-dark(oklch(52% 0.013 58), oklch(62% 0.012 58));
+  --color-fg-strong: light-dark(oklch(14.7% 0.004 49.25), oklch(98.5% 0.001 106.423));
+  --color-brand-blue: light-dark(#0569c7, oklch(72% 0.13 250));
+  --color-brand-red: light-dark(#e40d01, oklch(70% 0.18 30));
   --color-brand-yellow: #ffbf00;
-  --color-brand-blue-light: #d6e8fa;
+  --color-brand-blue-light: light-dark(#d6e8fa, oklch(30% 0.07 250));
 }
+
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 :root { font-size-adjust: 0.542; }
 
@@ -33,10 +44,10 @@ header nav a:hover,
 header nav a[aria-current="page"] { text-decoration: underline var(--accent, currentColor); }
 
 .prose { line-height: 1.65; }
-.prose strong { color: var(--color-stone-800); font-weight: 620; }
+.prose strong { color: var(--color-fg-strong); font-weight: 620; }
 .prose p { margin-block: 1.25rem; }
 .prose > :first-child { margin-top: 0; }
-.prose h2 { margin: 3rem 0 1rem; color: var(--color-stone-950); font-weight: 600; line-height: 1.2; }
+.prose h2 { margin: 3rem 0 1rem; color: var(--color-fg-strong); font-weight: 600; line-height: 1.2; }
 .prose ul { list-style: disc; padding-left: 24px; }
 .prose li { margin-block: 0.5rem; padding-left: 6px; }
 .prose li::marker { color: var(--color-brand-blue); }
