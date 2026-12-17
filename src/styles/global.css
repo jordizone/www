@@ -13,7 +13,7 @@
   --color-brand-blue: #0569c7;
   --color-brand-red: #e40d01;
   --color-brand-yellow: #ffbf00;
-  --color-brand-yellow-light: #fff2cc;
+  --color-brand-blue-light: #d6e8fa;
 }
 
 :root { font-size-adjust: 0.542; }
@@ -29,8 +29,8 @@
 .shape-square { background-position: -39px 0; }
 
 /* nav: plain underline in the link's own shape colour, on hover and on the current page */
-nav a:hover,
-nav a[aria-current="page"] { text-decoration: underline var(--accent, currentColor); }
+header nav a:hover,
+header nav a[aria-current="page"] { text-decoration: underline var(--accent, currentColor); }
 
 .prose { line-height: 1.65; }
 .prose strong { color: var(--color-stone-800); font-weight: 620; }
@@ -40,6 +40,10 @@ nav a[aria-current="page"] { text-decoration: underline var(--accent, currentCol
 .prose ul { list-style: disc; padding-left: 24px; }
 .prose li { margin-block: 0.5rem; padding-left: 6px; }
 .prose li::marker { color: var(--color-brand-blue); }
+.prose :is(h2, h3) + * { margin-top: 0; }
+.prose code:not(pre code) { color: var(--color-brand-red); font-size: 0.875rem; }
+.prose a:has(code) { text-decoration-color: var(--color-brand-red); }
+.prose hr { height: 12px; margin-block: 2.5rem; border: 0; background: var(--shapes) center / 52px 12px no-repeat; }
 .prose a {
   color: var(--color-brand-blue);
   text-decoration: underline 1px;
@@ -58,21 +62,11 @@ nav a[aria-current="page"] { text-decoration: underline var(--accent, currentCol
 @keyframes enter {
   from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
 }
-/* shapes pop instead of rise */
-.enter-pop {
-  animation: pop 500ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
-}
-@keyframes pop {
-  from { opacity: 0; transform: scale(0.6) rotate(-20deg); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .enter, .enter-pop { animation-name: fade; }
+  .enter { animation-name: fade; }
   @keyframes fade { from { opacity: 0; } }
 }
 
-/* photo hover lift, pointer devices only */
-.lift { transition: transform 200ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) {
-  .lift:hover { transform: translateY(-2px); }
-}
+/* ben.page text margin: on windows narrower than 560px the header and text get
+   24px more on the left (40px from the edge) */
+.text-gutter { padding-left: clamp(0px, (480px + 80px - 100vw) * 1000, 24px); }

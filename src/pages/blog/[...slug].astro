@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const posts = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft);
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
@@ -12,9 +12,15 @@ const { Content } = await render(post);
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
-  <h1 class="font-semibold text-stone-950">{post.data.title}</h1>
-  <p class="!mt-1 text-stone-400">
+  <h1 class="text-stone-950" style="font-weight: 620">
+    {post.data.title}
+    {/* same pill as the blog list; drafts only render in dev */}
+    {post.data.draft && <span class="ml-2 inline-block rounded-full bg-stone-100 px-2 align-[0.1em] text-xs font-normal text-stone-500">Draft</span>}
+  </h1>
+  <time datetime={post.data.pubDate.toISOString()} class="block font-medium text-stone-400">
     {post.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-  </p>
-  <Content />
+  </time>
+  <div class="mt-8 [&>:first-child]:mt-0">
+    <Content />
+  </div>
 </Layout>

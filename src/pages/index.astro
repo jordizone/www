@@ -1,42 +1,12 @@
 ---
-import { Image } from 'astro:assets';
-import { getCollection, getEntry, render } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-const photos = Object.values(
-  import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,JPG,png}', { eager: true }),
-)
-  .map((m) => m.default)
-  .slice(0, 3);
 const { Content } = await render((await getEntry('pages', 'index'))!);
-// loose prints: each photo sits at its own slight angle
-const tilts = ['-2deg', '1.5deg', '-1deg'];
 ---
 
 <Layout prose={false}>
   <div class="enter prose" style="--i: 5">
     <Content />
   </div>
-
-  <h2 class="enter mt-16 mb-4 font-semibold text-stone-950" style="--i: 6">Writing</h2>
-  <ul>
-    {posts.map((p, i) => (
-      <li class="enter flex justify-between gap-4 py-1.5" style={`--i: ${7 + i}`}>
-        <a href={`/blog/${p.id}`} class="text-stone-950">{p.data.title}</a>
-        <span class="tabular-nums text-stone-400">{p.data.pubDate.getFullYear()}</span>
-      </li>
-    ))}
-  </ul>
-
-  <h2 class="enter mt-16 mb-6 font-semibold text-stone-950" style="--i: 8">Photos</h2>
-  <a href="/photos" class="grid grid-cols-3 gap-4">
-    {photos.map((src, i) => (
-      <div class="enter" style={`--i: ${9 + i}`}>
-        <Image src={src} alt="" width={240} class="lift aspect-[4/5] w-full rounded-sm object-cover shadow-md" style={`rotate: ${tilts[i]}`} />
-      </div>
-    ))}
-  </a>
 </Layout>
