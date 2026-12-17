@@ -17,15 +17,15 @@ for (const post of posts) {
   {
     [...months].map(([month, list]) => (
       <section class="mt-6 first:mt-0">
-        <h2 class="text-stone-400" style="font-weight: 520">{month}</h2>
+        <h2 class="text-fg-muted" style="font-weight: 520">{month}</h2>
         <ul class="mt-2">
           {list.map((post) => (
             <li class="mt-2 flex gap-3 leading-[1.4]">
               <span aria-hidden="true" class="glyph shape-circle mt-[calc(0.5lh-6px)]"></span>
-              <a href={`/blog/${post.id}`} class="text-stone-900 hover:underline">
+              <a href={`/blog/${post.id}`} class="text-fg-strong hover:underline">
                 {post.data.title}
                 {/* drafts only reach this list in dev */}
-                {post.data.draft && <span class="ml-2 inline-block rounded-full bg-stone-100 px-2 align-[0.1em] text-xs text-stone-500">Draft</span>}
+                {post.data.draft && <span class="ml-2 inline-block rounded-full bg-surface px-2 align-[0.1em] text-xs text-fg-muted">Draft</span>}
               </a>
             </li>
           ))}

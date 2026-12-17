@@ -12,12 +12,12 @@ const { Content } = await render(post);
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
-  <h1 class="text-stone-950" style="font-weight: 620">
+  <h1 class="text-fg-strong" style="font-weight: 620">
     {post.data.title}
     {/* same pill as the blog list; drafts only render in dev */}
-    {post.data.draft && <span class="ml-2 inline-block rounded-full bg-stone-100 px-2 align-[0.1em] text-xs font-normal text-stone-500">Draft</span>}
+    {post.data.draft && <span class="ml-2 inline-block rounded-full bg-surface px-2 align-[0.1em] text-xs font-normal text-fg-muted">Draft</span>}
   </h1>
-  <time datetime={post.data.pubDate.toISOString()} class="block font-medium text-stone-400">
+  <time datetime={post.data.pubDate.toISOString()} class="block font-medium text-fg-muted">
     {post.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
   </time>
   <div class="mt-8 [&>:first-child]:mt-0">
