@@ -53,12 +53,13 @@ const home = { href: '/', label: 'Home', icon: ['M20.2941 8.49964C20.7487 9.5755
             <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined} style={`--accent: ${l.accent}`}>{l.label}</a>
           ))}
         </nav>
-        <!-- aria-pressed = dark theme on; the circle is text colour: black in light, white in dark -->
+        <!-- aria-pressed = dark theme on; the circle is text colour: black in light, white in dark.
+             On phones it sits 6px further in, or it sticks out past the ragged right edge of the text -->
         <button
           id="theme-toggle"
           type="button"
           aria-label="Dark theme"
-          class="-m-1.5 rounded-lg p-1.5 text-fg-strong outline-brand-blue focus-visible:outline-2"
+          class="-my-1.5 -ml-1.5 rounded-lg p-1.5 text-fg-strong outline-brand-blue focus-visible:outline-2 sm:-mr-1.5"
         >
           <svg class="size-5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor" /></svg>
         </button>
