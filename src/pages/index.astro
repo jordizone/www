@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from 'astro:content';
+import MoreAboutMe from '../components/MoreAboutMe.astro';
 import Layout from '../layouts/Layout.astro';
 
 const { Content } = await render((await getEntry('pages', 'index'))!);
@@ -8,5 +9,6 @@ const { Content } = await render((await getEntry('pages', 'index'))!);
 <Layout prose={false}>
   <div class="enter prose" style="--i: 5">
     <Content />
+    <MoreAboutMe />
   </div>
 </Layout>
