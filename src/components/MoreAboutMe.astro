@@ -59,7 +59,7 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
 
 {/* The dark layer behind the enlarged photo. The photo itself never moves in the DOM, which would restart
     its video: it is lifted above this as a popover. Clicks go through it, because the dialog makes it inert. */}
-<dialog class="light fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-black/35 backdrop:bg-transparent" data-light>
+<dialog class="light fixed inset-0 m-0 size-full max-h-none max-w-none touch-manipulation bg-black/35 backdrop:bg-transparent" data-light>
   <p id="light-alt" class="sr-only"></p>
   <button type="button" aria-label="Close" aria-describedby="light-alt" class="absolute inset-0 size-full cursor-zoom-out outline-none"></button>
 </dialog>
@@ -148,13 +148,17 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   // what is being pressed: 'mouse', 'touch' or 'pen' until its click is over, 'key' while a key is down,
-  // '' otherwise. Clicking or tapping also focuses a button, and screen readers may focus and click
-  // with no press at all; neither focus must start a video.
+  // 'away' while the window does not have the focus, '' otherwise. Clicking or tapping also focuses
+  // a button, and screen readers may focus and click with no press at all; neither must start a video.
   let input = '';
   addEventListener('pointerdown', (e) => { input = e.pointerType; }, true);
   addEventListener('keydown', () => { input = 'key'; }, true);
   addEventListener('keyup', () => { setTimeout(() => { input = ''; }); }, true); // Space clicks right after it
   addEventListener('click', () => { input = ''; });
+  addEventListener('pointercancel', () => { input = ''; }, true); // it became a scroll or a pinch: no click follows
+  // coming back focuses the last button again, which is nobody pointing at it
+  addEventListener('blur', () => { input = 'away'; });
+  addEventListener('focus', () => { setTimeout(() => { if (input === 'away') input = ''; }); });
 
   /** Plays a card's video over its photo; does nothing for a photo without one. */
   function player(card: HTMLElement) {
@@ -293,9 +297,9 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
   // holding Enter clicks again on every repeat
   const once = (e: KeyboardEvent) => { if (e.repeat && e.key === 'Enter') e.preventDefault(); };
   stage.addEventListener('keydown', once);
-  // a tap outside; scrolling ends in pointercancel instead, so it leaves the pile open
+  // a press outside; scrolling ends in pointercancel instead, so it leaves the pile open
   addEventListener('pointerup', (e) => {
-    if (e.pointerType !== 'mouse' && !lifted && isOpen() && !stage.contains(e.target as Node)) close();
+    if (!lifted && isOpen() && !stage.contains(e.target as Node)) close();
   });
 
   stage.addEventListener('focusin', (e) => {
@@ -367,6 +371,7 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
     light.toggleAttribute('data-fade', fade);
     frame.toggleAttribute('data-fade', fade);
     jump(it, () => {
+      it.button.focus({ preventScroll: true }); // closing gives the focus back to what has it now
       light.showModal();
       frame.popover = 'manual';
       frame.showPopover(); // after the dialog, so above it
@@ -442,10 +447,12 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
   };
 
   // The page behind must not scroll. Not with overflow: hidden, which shifts the page where the scrollbar
-  // takes up space and is unreliable on iOS; touch-action on the dialog does it for touch.
+  // takes up space and is unreliable on iOS. Two fingers may zoom, and then one may move around.
   const still = (e: Event) => { if (lifted && e.cancelable) e.preventDefault(); };
   light.addEventListener('wheel', (e) => { if (!e.ctrlKey) still(e); }, { passive: false }); // Ctrl zooms
-  light.addEventListener('touchmove', still, { passive: false });
+  light.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 1 && (visualViewport?.scale ?? 1) < 1.01) still(e);
+  }, { passive: false });
   light.addEventListener('mousedown', (e) => { if (e.button === 1) still(e); });
   light.addEventListener('keydown', (e) => {
     if (/^(Arrow|Page|Home|End)/.test(e.key)) still(e);
