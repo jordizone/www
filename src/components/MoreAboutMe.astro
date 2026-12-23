@@ -27,7 +27,7 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
       <div class="card col-start-1 row-start-1" style={pose(i)} data-hobby={h.title} data-front={i === 0 ? '' : undefined}>
         {/* the white edge of a printed photo: --edge thick, cut almost square, and the photo fully square */}
         <div class="frame relative rounded-(--corner) bg-white p-(--edge) shadow-[0_8px_24px_-8px_rgb(0_0_0/0.15)] ring-1 ring-fg-strong/10">
-          <div class="relative">
+          <div class="photo relative">
             <Image src={h.image} alt={h.alt} width={152} height={190} densities={[1, 2]} fit="cover" data-large={large[i]} class="aspect-[4/5] w-full object-cover" />
             {/* no src until the first play, so nothing downloads before; the image stays underneath */}
             {h.video && (
@@ -59,7 +59,7 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
 
 {/* The dark layer behind the enlarged photo. The photo itself never moves in the DOM, which would restart
     its video: it is lifted above this as a popover. Clicks go through it, because the dialog makes it inert. */}
-<dialog class="light fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-black/35 backdrop:bg-transparent" data-light>
+<dialog class="light fixed inset-0 m-0 size-full max-h-none max-w-none touch-manipulation bg-black/35 backdrop:bg-transparent" data-light>
   <p id="light-alt" class="sr-only"></p>
   <button type="button" aria-label="Close" aria-describedby="light-alt" class="absolute inset-0 size-full cursor-zoom-out outline-none"></button>
 </dialog>
@@ -112,13 +112,14 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
      puts it over its place in the fan with a transform and lets go.
      --big: its width; 44% of the screen height makes it 55% high. The last part is for low screens,
      such as a phone on its side, where that would be no larger than in the fan.
-     --grow: how many times larger than in the fan, from the script; edge, corner and shadow grow with it,
-     so it is the same print coming closer. */
+     --edge: the white edge, 2% of that; thinner for its size than in the fan, so the photo inside has
+     a transform too, which lets the edge change smoothly on the way.
+     --grow: how many times larger than in the fan, from the script; the shadow grows with it. */
   .frame { display: block; } /* a popover is display: none until it is shown */
   .frame:popover-open {
     --big: min(400px, 75vw, max(44svh, min(260px, 63svh)));
-    --edge: calc(6px * var(--grow));
-    --corner: calc(2px * var(--grow));
+    --edge: calc(0.02 * var(--big));
+    --corner: calc(0.4 * var(--edge));
     position: fixed;
     inset: 0;
     margin: auto;
@@ -132,6 +133,7 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
       0 calc(8px * var(--grow)) calc(24px * var(--grow)) calc(-8px * var(--grow)) rgb(0 0 0 / 0.15);
     transition: transform var(--lift) var(--ease-lift), opacity var(--lift) ease;
   }
+  .frame:popover-open .photo { transition: transform var(--lift) var(--ease-lift); }
   .light { opacity: 0; transition: opacity var(--lift) ease; }
   .light[data-shown] { opacity: 1; }
   .light, .frame {
@@ -146,13 +148,17 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   // what is being pressed: 'mouse', 'touch' or 'pen' until its click is over, 'key' while a key is down,
-  // '' otherwise. Clicking or tapping also focuses a button, and screen readers may focus and click
-  // with no press at all; neither focus must start a video.
+  // 'away' while the window does not have the focus, '' otherwise. Clicking or tapping also focuses
+  // a button, and screen readers may focus and click with no press at all; neither must start a video.
   let input = '';
   addEventListener('pointerdown', (e) => { input = e.pointerType; }, true);
   addEventListener('keydown', () => { input = 'key'; }, true);
   addEventListener('keyup', () => { setTimeout(() => { input = ''; }); }, true); // Space clicks right after it
   addEventListener('click', () => { input = ''; });
+  addEventListener('pointercancel', () => { input = ''; }, true); // it became a scroll or a pinch: no click follows
+  // coming back focuses the last button again, which is nobody pointing at it
+  addEventListener('blur', () => { input = 'away'; });
+  addEventListener('focus', () => { setTimeout(() => { if (input === 'away') input = ''; }); });
 
   /** Plays a card's video over its photo; does nothing for a photo without one. */
   function player(card: HTMLElement) {
@@ -160,6 +166,7 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
     const parts = {
       card,
       frame: card.querySelector<HTMLElement>('.frame')!,
+      photo: card.querySelector<HTMLElement>('.photo')!,
       image: card.querySelector('img')!,
       button: card.querySelector('button')!,
     };
@@ -290,9 +297,9 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
   // holding Enter clicks again on every repeat
   const once = (e: KeyboardEvent) => { if (e.repeat && e.key === 'Enter') e.preventDefault(); };
   stage.addEventListener('keydown', once);
-  // a tap outside; scrolling ends in pointercancel instead, so it leaves the pile open
+  // a press outside; scrolling ends in pointercancel instead, so it leaves the pile open
   addEventListener('pointerup', (e) => {
-    if (e.pointerType !== 'mouse' && !lifted && isOpen() && !stage.contains(e.target as Node)) close();
+    if (!lifted && isOpen() && !stage.contains(e.target as Node)) close();
   });
 
   stage.addEventListener('focusin', (e) => {
@@ -319,28 +326,33 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
   document.addEventListener('pointerleave', () => { mouse = null; });
 
   /** Puts the enlarged frame exactly over its place in the fan, wherever that is right now. */
-  const toPlace = ({ card, frame }: Lifted['it'], press = 1) => {
+  const toPlace = ({ card, frame, photo }: Lifted['it'], press = 1) => {
     const place = card.getBoundingClientRect(); // a turned box shares its centre with this one
     const screen = light.getBoundingClientRect();
     const x = place.x + place.width / 2 - (screen.x + screen.width / 2);
     const y = place.y + place.height / 2 - (screen.y + screen.height / 2);
     const turn = parseFloat(getComputedStyle(card).rotate) || 0;
-    frame.style.transform = `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${press / measure(frame, card)})`;
+    const [small, big] = [size(card), size(frame)];
+    const [sx, sy] = [small.w / big.w, small.h / big.h];
+    frame.style.transform = `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${sx * press}, ${sy * press})`;
+    // on top of the frame's scale, what makes the edge as thick as in the fan
+    photo.style.transform = `scale(${(small.w - 2 * small.edge) / (big.w - 2 * big.edge) / sx}, ${(small.h - 2 * small.edge) / (big.h - 2 * big.edge) / sy})`;
   };
 
-  /** How many times larger the enlarged frame is than its place. */
-  const measure = (frame: HTMLElement, card: HTMLElement) => {
-    const [big, small] = [frame, card].map((el) => parseFloat(getComputedStyle(el).width)); // ignores transforms
-    frame.style.setProperty('--grow', String(big / small));
-    return big / small;
+  /** Width, height and white edge, whatever the transforms. */
+  const size = (el: HTMLElement) => {
+    const { width, height, paddingLeft } = getComputedStyle(el);
+    // the card has no padding of its own: its --edge is a plain length
+    const edge = parseFloat(paddingLeft) || parseFloat(getComputedStyle(el).getPropertyValue('--edge'));
+    return { w: parseFloat(width), h: parseFloat(height), edge };
   };
 
   /** Jumps to a state with no transition; the next change starts from there. */
-  const jump = (frame: HTMLElement, set: () => void) => {
-    frame.style.transition = 'none';
+  const jump = ({ frame, photo }: Lifted['it'], set: () => void) => {
+    frame.style.transition = photo.style.transition = 'none';
     set();
     void frame.offsetWidth;
-    frame.style.transition = '';
+    frame.style.transition = photo.style.transition = '';
   };
 
   const lift = () => {
@@ -358,11 +370,12 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
 
     light.toggleAttribute('data-fade', fade);
     frame.toggleAttribute('data-fade', fade);
-    jump(frame, () => {
+    jump(it, () => {
+      it.button.focus({ preventScroll: true }); // closing gives the focus back to what has it now
       light.showModal();
       frame.popover = 'manual';
       frame.showPopover(); // after the dialog, so above it
-      measure(frame, card);
+      frame.style.setProperty('--grow', String(size(frame).w / size(card).w));
       if (fade) frame.style.opacity = '0';
       else toPlace(it, press);
     });
@@ -373,12 +386,13 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
   };
 
   const up = () => {
-    const { frame } = lifted!.it;
+    const { frame, photo } = lifted!.it;
     lifted!.down = false;
     frame.dataset.up = '';
     light.dataset.shown = '';
     frame.style.opacity = '';
-    if (frame.style.transform) frame.style.transform = 'translate(0px, 0px) rotate(0deg) scale(1)';
+    if (frame.style.transform) frame.style.transform = 'translate(0px, 0px) rotate(0deg) scale(1, 1)';
+    if (photo.style.transform) photo.style.transform = 'scale(1, 1)';
   };
 
   const down = async () => {
@@ -390,7 +404,7 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
     if (fade) it.frame.style.opacity = '0';
     else toPlace(it);
     try {
-      await Promise.all([it.frame, light].flatMap((el) => el.getAnimations()).map((a) => a.finished));
+      await Promise.all([it.frame, it.photo, light].flatMap((el) => el.getAnimations()).map((a) => a.finished));
     } catch { return; } // turned back halfway
     if (lifted?.down) land();
   };
@@ -398,9 +412,9 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
   /** Back in the fan: the page takes over again. */
   const land = () => {
     const { it, how, fade } = lifted!;
-    const { frame } = it;
-    jump(frame, () => {
-      frame.style.transform = frame.style.opacity = '';
+    const { frame, photo } = it;
+    jump(it, () => {
+      frame.style.transform = photo.style.transform = frame.style.opacity = '';
       frame.popover = null; // also takes it down
       delete frame.dataset.up;
       delete frame.dataset.fade;
@@ -433,10 +447,12 @@ const large = await Promise.all(hobbies.map(async ({ image }) => {
   };
 
   // The page behind must not scroll. Not with overflow: hidden, which shifts the page where the scrollbar
-  // takes up space and is unreliable on iOS; touch-action on the dialog does it for touch.
+  // takes up space and is unreliable on iOS. Two fingers may zoom, and then one may move around.
   const still = (e: Event) => { if (lifted && e.cancelable) e.preventDefault(); };
   light.addEventListener('wheel', (e) => { if (!e.ctrlKey) still(e); }, { passive: false }); // Ctrl zooms
-  light.addEventListener('touchmove', still, { passive: false });
+  light.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 1 && (visualViewport?.scale ?? 1) < 1.01) still(e);
+  }, { passive: false });
   light.addEventListener('mousedown', (e) => { if (e.button === 1) still(e); });
   light.addEventListener('keydown', (e) => {
     if (/^(Arrow|Page|Home|End)/.test(e.key)) still(e);
