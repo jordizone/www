@@ -11,9 +11,12 @@ for (const post of posts) {
   const month = post.data.pubDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   months.set(month, [...(months.get(month) ?? []), post]);
 }
+const nothingPublished = posts.every((post) => post.data.draft);
 ---
 
 <Layout title="Blog" prose={false}>
+  {/* in dev the drafts are still listed below this line */}
+  {nothingPublished && <p class="text-fg-muted">Nothing to see here yet.</p>}
   {
     [...months].map(([month, list]) => (
       <section class="mt-6 first:mt-0">
