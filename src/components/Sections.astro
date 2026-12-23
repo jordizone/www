@@ -1,0 +1,8 @@
+---
+// Wraps each section of its content (an h2 and what follows it, up to the next one) so they enter one
+// after another. What comes before the first h2 is a section too. The h2s must not be nested in anything.
+const html = await Astro.slots.render('default');
+const sections = html.split(/(?=<h2[\s>])/).filter((s) => s.trim());
+---
+
+{sections.map((section, i) => <section class="enter" style={`--i: ${i}`} set:html={section} />)}

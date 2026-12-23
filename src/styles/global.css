@@ -46,7 +46,7 @@ header nav a[aria-current="page"] { text-decoration: underline var(--accent, cur
 .prose { line-height: 1.65; }
 .prose strong { color: var(--color-fg-strong); font-weight: 620; }
 .prose p { margin-block: 1.25rem; }
-.prose > :first-child { margin-top: 0; }
+.prose > :first-child, .prose > section:first-child > :first-child { margin-top: 0; }
 .prose h2 { margin: 3rem 0 1rem; color: var(--color-fg-strong); font-weight: 600; line-height: 1.2; }
 .prose ul { list-style: disc; padding-left: 24px; }
 .prose li { margin-block: 0.5rem; padding-left: 6px; }
@@ -64,11 +64,13 @@ header nav a[aria-current="page"] { text-decoration: underline var(--accent, cur
 /* inline shape, for use inside text instead of hanging in the gutter */
 .glyph { display: inline-block; flex: none; width: 12px; height: 12px; vertical-align: 0.05em; }
 
-/* page entrance: each .enter rises out of a blur; --i staggers it 60ms after the previous */
-:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+/* page entrance: each .enter rises out of a blur; --i is its turn, one --enter-step after the previous.
+   At 200ms the previous one has done most of its rise, so they read as one by one.
+   Filled backwards only: once in place, nothing of it is left on the element */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --enter-step: 200ms; }
 .enter {
-  animation: enter 700ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
+  animation: enter 700ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--enter-step));
 }
 @keyframes enter {
   from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
